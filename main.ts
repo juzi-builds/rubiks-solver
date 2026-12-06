@@ -9,7 +9,7 @@ import { initTables, solve as jsSolve } from './twophase.mjs';
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const BUDGET_KNODES = 230000;
+const BUDGET_KNODES = 750000;
 
 function writeSolution(id: string, movesText: string) {
   mkdirSync(join(O, id), { recursive: true });
