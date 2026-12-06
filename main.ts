@@ -1,7 +1,9 @@
 // Rubik's Cube solver for make.fun rubiks-cube-solver-01-run-20261206.
-// Primary: C two-phase + MITM sandwich solver compiled to WebAssembly (solver.wasm), node-budgeted, deterministic.
+// Primary: C two-phase + MITM sandwich solver compiled to WebAssembly (solver.wasm.br, Brotli-compressed
+// WASM decoded at runtime; every executed byte derives from the committed compressed file), node-budgeted, deterministic.
 // Fallback (only if the WASM path fails): cubejs two-phase (cube.mjs/twophase.mjs, MIT, see file headers).
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { brotliDecompressSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Cube, moveName } from './cube.mjs';
@@ -34,8 +36,8 @@ for (const id of ids) {
 let wasmOk = false;
 if (ids.length === 10) {
   try {
-    const wasmPath = fileURLToPath(new URL('./solver.wasm', import.meta.url));
-    const bytes = readFileSync(wasmPath);
+    const wasmPath = fileURLToPath(new URL('./solver.wasm.br', import.meta.url));
+    const bytes = brotliDecompressSync(readFileSync(wasmPath));
     const { instance } = await WebAssembly.instantiate(bytes, {});
     const ex: any = instance.exports;
     const mem: WebAssembly.Memory = ex.memory;
